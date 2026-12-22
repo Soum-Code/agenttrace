@@ -7,6 +7,8 @@ pinned: false
 app_port: 7860
 ---
 
+![AgentTrace: finds the step where an LLM agent's run goes wrong](docs/banner.jpg)
+
 # AgentTrace
 
 Step-level hallucination detection and attribution in multi-step LLM agent workflows.
