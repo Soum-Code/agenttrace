@@ -73,7 +73,7 @@ JSON Payload sent to `POST /correct`.
 ### 2.2 Response Schemas
 
 #### `TrajectoryResponse`
-Response body returned on `POST /analyze` or `GET /trajectories`.
+Response body returned on `POST /analyze`.
 ```json
 {
   "type": "object",

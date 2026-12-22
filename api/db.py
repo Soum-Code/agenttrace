@@ -9,7 +9,7 @@ Author: P. Somnath Reddy (Research Lead)
 import os
 import json
 import sqlite3
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from config import CONFIG
 
 DB_PATH = os.path.join(CONFIG.paths.data_dir, "trajectories.db")
@@ -95,17 +95,6 @@ def get_trajectory(trajectory_id: str) -> Optional[Dict[str, Any]]:
             "response": json.loads(row["response_json"]),
             "steps_raw": json.loads(row["steps_raw_json"])
         }
-    finally:
-        conn.close()
-
-def list_trajectories() -> List[Dict[str, Any]]:
-    """Returns a list of all stored trajectories (responses)."""
-    conn = get_connection()
-    try:
-        cursor = conn.cursor()
-        cursor.execute("SELECT response_json FROM trajectories ORDER BY created_at DESC")
-        rows = cursor.fetchall()
-        return [json.loads(row["response_json"]) for row in rows]
     finally:
         conn.close()
 

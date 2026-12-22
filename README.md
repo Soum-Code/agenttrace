@@ -39,8 +39,8 @@ AgentTrace/
 ├── api/                               # FastAPI backend core
 │   └── main.py                        # Analysis and correction API endpoints
 │
-├── ui/                                # Streamlit frontend dashboard
-│   └── app.py                         # Web interface for live visualization
+├── frontend/                          # React + Vite + TypeScript dashboard
+│   └── src/                           # Trace strip, step timeline, history (served by the API)
 │
 ├── tracer/                            # Execution tracer
 │   └── step_logger.py                 # Real-time logging and step replay engine
@@ -87,7 +87,7 @@ AgentTrace/
 ## Status
 
 **Phase 2 Development - Complete**
-- **Nemotron Layer 3 judge**: Status is exposed via the `/health` API and visualized on the Streamlit sidebar badge.
+- **Nemotron Layer 3 judge**: Status is exposed via the `/health` API and visualized as a status badge in the dashboard header.
 - **Three-Member Alignment**: Cleaned up the author list and redistributed files and responsibilities across the three members.
 - **FAISS Index**: Built and serialized the index from 651 unique facts.
 - **Dynamic RAG Grounding**: The factual grounding pipeline automatically performs a top-3 FAISS context lookup when a step's premise is missing or empty.
@@ -129,17 +129,18 @@ python run_benchmark.py
 ```
 
 ### 4. Start Local Dashboard
-To start the FastAPI backend and Streamlit frontend:
+Build the frontend once, then start the API. It serves the dashboard and the API from the same
+origin at http://localhost:8000:
 ```bash
-# Terminal 1: FastAPI API
+cd frontend && npm install && npm run build && cd ..
 uvicorn api.main:app --port 8000
-
-# Terminal 2: Streamlit Dashboard
-streamlit run ui/app.py --server.port 7860
 ```
+
+For frontend development, run the API as above and `npm run dev` in `frontend/` (Vite proxies
+API calls to port 8000). `npm test` runs the unit tests.
 
 ---
 
 ## Tech Stack
 
-Python, FAISS Vector Database, Sentence-Transformers (all-MiniLM-L6-v2), DeBERTa (nli-deberta-v3-small), DistilBERT, FastAPI, Streamlit, Weights and Biases, Docker, HuggingFace Spaces.
+Python, FAISS Vector Database, Sentence-Transformers (all-MiniLM-L6-v2), DeBERTa (nli-deberta-v3-small), DistilBERT, FastAPI, React, Vite, TypeScript, Weights and Biases, Docker, HuggingFace Spaces.

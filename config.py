@@ -744,9 +744,9 @@ if __name__ == "__main__":
     print(f"  API key:         {api_status} (env: {CONFIG.gemini.api_key_env_var})")
     print(f"  Rate limit:      {CONFIG.gemini.requests_per_minute} req/min")
 
-    print(f"\n{'\u2500' * 60}")
+    print(f"\n{'─' * 60}")
     print("OPENROUTER API")
-    print(f"{'\u2500' * 60}")
+    print(f"{'─' * 60}")
     print(f"  Base URL:        {CONFIG.openrouter.base_url}")
     print(f"  Model:           {CONFIG.openrouter.model_name}")
     print(f"  Temperature:     {CONFIG.openrouter.temperature}")

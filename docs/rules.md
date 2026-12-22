@@ -31,6 +31,7 @@ This document defines the core architecture constraints, coding standards, and d
 ---
 
 ## 4. UI Dashboard Style Conventions
-*   **Theme Integration:** Any changes to dashboard styles or layout must be implemented by modifying the `HTML_TEMPLATE` inside [ui/app.py](file:///c:/Users/KIIT/OneDrive/Desktop/AgentHallu/agenttrace/ui/app.py) and writing it dynamically to `ui/static/index.html`.
-*   **Styling Tokens:** Keep visual continuity by sticking strictly to custom Glassmorphism tokens (specular overlays, radial gradient background mesh shifts, and active blur filters).
-*   **Iframe Mounting:** Do not mix Streamlit-native layout grids with iframe-rendered components. Maintain the fixed full-height viewport configuration to prevent click blockages or double-scrolling scrollbars.
+*   **Where the UI lives:** The dashboard is the React + Vite + TypeScript app in `frontend/`. It is built with `npm run build` and served by `api/main.py` from `frontend/dist` on the same origin. Do not reintroduce a second UI framework or a separate frontend server in production.
+*   **Styling Tokens:** Colours, fonts and spacing come from the tokens at the top of `frontend/src/styles.css` (see [design.md](design.md)). Do not hardcode colours in components.
+*   **Real data only:** Every figure shown in the UI must come from an API response. No hardcoded metrics, simulated activity or placeholder statistics.
+*   **API contract:** If a Pydantic model in `api/main.py` changes, update `frontend/src/types.ts` in the same change, and run `npm test` and `npm run build` (the build type-checks).

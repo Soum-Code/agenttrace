@@ -36,13 +36,16 @@ from attribution.causal_classifier import CausalClassifier
 from intervention.corrector import Corrector
 from typing import Any
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 # Database Persistence
-from api.db import save_trajectory, get_trajectory, list_trajectories
+from api.db import save_trajectory, get_trajectory
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -67,7 +70,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS -- allow Streamlit / any frontend
+# CORS -- allow any frontend (the bundled one is same-origin and does not need it)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -463,11 +466,12 @@ async def health() -> HealthResponse:
     Return service health status.
 
     Used by orchestrators (K8s, HF Spaces) to verify the API is alive
-    and that detection models are loaded (mocked as True for now).
+    and that at least one detection model loaded (the pipeline starts anyway
+    when models are missing, but then it flags nothing).
     """
     return HealthResponse(
         status="ok",
-        models_loaded=True,
+        models_loaded=bool(_pipeline and _pipeline._loaded_count),
         version=app.version,
         uptime_seconds=round(time.monotonic() - _start_time, 2),
         openrouter_key_set=bool(os.environ.get("OPENROUTER_API_KEY")),
@@ -608,24 +612,6 @@ async def analyze(payload: AnalyzeRequest) -> TrajectoryResponse:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
-@app.get(
-    "/trajectories",
-    response_model=list[TrajectoryResponse],
-    tags=["detection"],
-    summary="List all stored trajectories",
-)
-async def list_stored_trajectories() -> list[TrajectoryResponse]:
-    """
-    List all previously analyzed trajectories stored in SQLite.
-    """
-    try:
-        trajs = list_trajectories()
-        return [TrajectoryResponse(**t) for t in trajs]
-    except Exception as exc:
-        logger.exception("Error in /trajectories")
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
-
-
 @app.post(
     "/correct",
     response_model=CorrectedStepResponse,
@@ -717,6 +703,16 @@ async def _global_exception_handler(request: Request, exc: Exception) -> JSONRes
         status_code=500,
         content={"status": "error", "message": "Internal server error", "detail": str(exc)},
     )
+
+
+# ---------------------------------------------------------------------------
+# Frontend (frontend/dist, built with `npm run build`)
+# Mounted last so every API route above takes precedence. The API still works
+# on its own when the build is missing.
+# ---------------------------------------------------------------------------
+_FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if _FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=_FRONTEND_DIST, html=True), name="frontend")
 
 
 # ---------------------------------------------------------------------------
