@@ -11,21 +11,28 @@ The dashboard lives in `frontend/` (React + Vite + TypeScript) and is served by 
 
 ---
 
-## 2. Design Tokens
+## 2. Visual Language: Liquid Glass
+Panels, the top bar, buttons and chips are translucent glass: they blur and saturate whatever is behind them (`backdrop-filter`), carry a bright specular edge on the top, and sit over a slowly drifting colour aurora (`body::before`) so the blur has something to refract. Each step card is tinted by its outcome colour, as if light passed through coloured glass. The score ring is a masked conic gradient, so the glass shows through its centre.
+
+Two fallbacks keep it usable: browsers without `backdrop-filter`, and users who set `prefers-reduced-transparency`, get opaque panels (`--glass-solid`) with the same layout. Motion respects `prefers-reduced-motion`, which also stops the aurora.
+
+## 3. Design Tokens
 Defined once in `frontend/src/styles.css` (`:root`, with a light override).
 
 | Token | Dark | Use |
 |---|---|---|
-| `--bg` / `--surface` / `--surface-2` | `#070b16` / `#0e1626` / `#141f36` | Page, cards, inset controls |
-| `--text` / `--muted` | `#e9effc` / `#8d9bb7` | Body and secondary text |
+| `--bg` | `#060913` | Page, behind the aurora |
+| `--glass` / `--glass-2` / `--glass-solid` | `rgba(20,28,52,.46)` / `rgba(255,255,255,.07)` / `#121a31` | Panels / small controls / opaque fallback |
+| `--edge` / `--edge-hi` / `--sheen` | white at `.2` / `.5` / `.15` | Glass border, top specular line, corner highlight |
+| `--text` / `--muted` | `#eef3ff` / `#a3b1cf` | Body and secondary text |
 | `--acc` / `--acc-2` | `#5b9bff` / `#8b7cf6` | Brand gradient, score rings, primary button |
-| `--ok` / `--warn` / `--bad` / `--neutral` | `#34d399` / `#fbbf24` / `#f87171` / `#64748b` | Caught / False alarm / Missed / Clean |
+| `--ok` / `--warn` / `--bad` / `--neutral` | `#34d399` / `#fbbf24` / `#f87171` / `#7c8aa5` | Caught / False alarm / Missed / Clean |
 
-Typography: Inter (UI) and JetBrains Mono (tool names and tool input/output), both bundled via `@fontsource-variable` so the app works offline.
+Typography: the system font on Apple devices (SF Pro) with Inter as the bundled fallback, and JetBrains Mono for tool names and tool input/output. Inter and JetBrains Mono ship via `@fontsource-variable`, so the app works offline.
 
 ---
 
-## 3. Components
+## 4. Components
 *   **Stored scenario chips**: one click runs a labelled scenario from the synthetic dataset.
 *   **Trace strip**: one bar per step, height = score, colour = outcome, a diamond marks a labelled hallucination. Bars link to the step below. A compact version is used on History cards.
 *   **Run summary**: steps, flagged, labelled, plus precision and recall for that run, scored against the trajectory's own labels.
