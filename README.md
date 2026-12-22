@@ -13,7 +13,7 @@ app_port: 7860
 
 Step-level hallucination detection and attribution in multi-step LLM agent workflows.
 
-This is a research project designed to identify and trace hallucinations back to their root causes within complex agent pathways, aiming for publication at EMNLP 2026 or ICLR 2027. The framework surpasses the AgentHallu SOTA step localization accuracy baseline of 41.1%.
+This is a research prototype that flags the step where an LLM agent's run goes wrong and traces it back to a likely root cause, aiming for publication at EMNLP 2026 or ICLR 2027. It has not been evaluated on the AgentHallu benchmark (see [Results](#results)).
 
 ---
 
@@ -95,15 +95,26 @@ AgentTrace/
 
 ---
 
-## SOTA Benchmark Performance
+## Results
 
-Evaluating our three-layer hybrid ensemble cascade on the benchmark dataset yields state-of-the-art results:
+These numbers are the repo's own (`evaluation/results/`), measured on 200 synthetic trajectories (976 steps) that this project generated. They are **not comparable to AgentHallu's published figures**: `data/agenthallu_loader.py` does not load the AgentHallu benchmark (it falls back to the synthetic data), so AgentTrace has not been evaluated on it.
 
-| Metric | Value | AgentHallu SOTA | Delta |
-|---|---|---|---|
-| **Step Localization Accuracy** | **0.6550** | 0.411 | **+0.2440** (Significant SOTA improvement) |
-| **Average Latency** | **411.90 ms** | — | Highly responsive and optimized |
-| **P95 Latency** | **574.30 ms** | — | — |
+Ablation (`ablation_results.json`):
+
+| System | Recall | Precision |
+|---|---|---|
+| Tool validator only | 0.898 | 0.365 |
+| Layer 1 ensemble (4 signals) | 0.675 | 0.286 |
+| Full 3-layer cascade (Llama and Nemotron inactive in this run) | 0.675 | 0.286 |
+
+Full benchmark run (`benchmark_results.json`): recall 0.655, precision 0.316, false positive rate 0.503, macro F1 0.044; average latency 411.9 ms, p95 574.3 ms.
+
+What to take from this:
+- The metric the code calls "step localization accuracy" is **recall**: the share of labelled hallucinated steps that were flagged. It is not the exact-step accuracy AgentHallu reports.
+- The tool-claim check alone beat all four Layer 1 checks combined (recall 0.898 vs 0.675, precision 0.365 vs 0.286) on this synthetic set.
+- The Llama (Layer 2) and Nemotron (Layer 3) layers were **not measured** in this ablation. No LoRA weights are in the repo, so Llama runs its heuristic fallback; `judge()` returns nothing without `OPENROUTER_API_KEY` (or when confidence is already ≥ 0.70), and the Nemotron rows equal Layer 1 exactly. In `DetectionPipeline.detect()` the flag comes from Layer 1 unless Nemotron answers, so Llama can only change the predicted type, never recall or precision.
+- About half of the clean steps are flagged (false positive rate 0.50). False alarms are the main open problem.
+- The "HotpotQA" and "ToolBench" sets in `evaluation/real_eval.py` are generated from templates in the code, not real traces.
 
 ---
 
