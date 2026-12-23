@@ -42,6 +42,3 @@ data/trajectories.db
 
 # Scratch files
 scratch*.py
-
-# Dynamically generated static UI files
-ui/static/
